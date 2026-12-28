@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Tapak Rebound Hammer (JKR Kedah / BS EN 12504-2)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        .font-mono-num {
+            font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-variant-numeric: tabular-nums;
+        }
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 10mm;
+            }
+            body {
+                background: #ffffff !important;
+                color: #0f172a !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-break-avoid {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+            .shadow-sm, .shadow, .shadow-md, .shadow-lg, .shadow-xl {
+                box-shadow: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col">
+
+    <!-- Input fail tersembunyi untuk butang Open (.rbas.ady + fallback .ady / .json) -->
+    <input type="file" id="hiddenFileInput" accept=".rbas.ady,.ady,.json,application/json,text/plain" class="hidden">
+
+    <!-- Toast Notifikasi (Pengganti alert()) -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none no-print"></div>
+
+    <!-- Pengepala Rasmi JKR Kedah -->
+    <header class="bg-slate-900 text-white border-b-4 border-amber-400 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <!-- Logo Rasmi JKR Kedah (SVG Heksagon Kuning Berbingkai Hitam + Fallback Imej) -->
+                    <div class="relative shrink-0 w-24 h-16 sm:w-28 sm:h-20 rounded-xl bg-slate-950/70 border border-amber-400/50 p-1 flex items-center justify-center overflow-hidden">
+                        <img
+                            id="jkrLogoImg"
+                            src="cropped-JKRLOGOS-KEDAH-removebg-preview_2.png"
+                            alt="Logo JKR Kedah"
+                            class="w-full h-full object-contain"
+                            onerror="this.style.display='none'; document.getElementById('jkrLogoSvgFallback').classList.remove('hidden');"
+                        >
+                        <svg id="jkrLogoSvgFallback" viewBox="0 0 240 160" class="w-full h-full hidden" role="img" aria-label="Logo JKR Kedah">
+                            <polygon points="120,6 232,42 232,118 120,154 8,118 8,42" fill="#facc15" stroke="#09090b" stroke-width="8" stroke-linejoin="round"/>
+                            <rect x="34" y="42" width="32" height="10" fill="#09090b"/>
+                            <g fill="#09090b">
+                                <rect x="34" y="56" width="32" height="4.5"/><rect x="34" y="64" width="32" height="4.5"/>
+                                <rect x="34" y="72" width="32" height="4.5"/><rect x="34" y="80" width="32" height="4.5"/>
+                                <rect x="34" y="88" width="32" height="4.5"/><rect x="34" y="96" width="32" height="4.5"/>
+                                <rect x="34" y="104" width="32" height="4.5"/>
+                            </g>
+                            <rect x="24" y="112" width="58" height="5" fill="#09090b"/>
+                            <rect x="24" y="120" width="192" height="4" fill="#09090b"/>
+                            <path d="M24,127 H216 V135 H192 Q168,125 144,137 Q120,125 96,137 Q72,125 48,135 H24 Z" fill="#09090b"/>
+                            <path d="M56,141 Q68,150 80,141 Q92,150 104,141 Q116,150 128,141 Q140,150 152,141 Q164,150 176,141 Q188,150 200,141" fill="none" stroke="#09090b" stroke-width="4" stroke-linecap="round"/>
+                            <text x="148" y="83" text-anchor="middle" font-family="Inter, sans-serif" font-weight="900" font-style="italic" font-size="42" fill="#09090b" letter-spacing="1">JKR</text>
+                            <text x="148" y="110" text-anchor="middle" font-family="Inter, sans-serif" font-weight="900" font-style="italic" font-size="25" fill="#09090b" letter-spacing="2">KEDAH</text>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-[11px] font-extrabold uppercase tracking-widest text-amber-400">
+                                Jabatan Kerja Raya Negeri Kedah Darul Aman
+                            </span>
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+                                SEDIA DITERBITKAN · RBAS.ADY v1
+                            </span>
+                        </div>
+                        <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-white leading-snug">
+                            Kalkulator Tapak Rebound Hammer (15 Titik Bacaan)
+                        </h1>
+                        <p class="text-xs sm:text-sm text-slate-300">
+                            Bahagian Reka Bentuk Awam dan Struktur · Rujukan JKR / BS EN 12504-2 / ASTM C805
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Bar Status Fail Aktif -->
+                <div class="flex flex-wrap items-center gap-2 bg-slate-800/90 border border-slate-700 rounded-xl px-3.5 py-2.5">
+                    <span class="text-[11px] text-slate-400 uppercase font-semibold">Fail:</span>
+                    <span id="activeFileNameDisplay" class="font-mono-num text-xs font-bold text-amber-300">
+                        JKR_Kedah_Rebound_15Titik.rbas.ady
+                    </span>
+                    <span id="saveStatusBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-700 text-slate-200 border border-slate-600">
+                        ● Draf Sedia
+                    </span>
+                </div>
+            </div>
+
+            <!-- Bar Pengurusan Fail (.rbas.ady) & Tindakan Cetak -->
+            <div class="mt-4 pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 no-print">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" id="btnFileNew" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+                        <span>📄</span> New
+                    </button>
+                    <button type="button" id="btnFileOpen" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+                        <span>📂</span> Open
+                    </button>
+                    <button type="button" id="btnFileSave" class="px-3 py-2 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 cursor-pointer shadow">
+                        <span>💾</span> Save
+                    </button>
+                    <button type="button" id="btnFileSaveAs" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-400/40 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+                        <span>📝</span> Save As
+                    </button>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" id="btnExportRbasReportTop" class="px-3 py-2 bg-emerald-700 hover:bg-emerald-600 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+                        <span>📦</span> Eksport Laporan (.rbas.ady)
+                    </button>
+                    <button type="button" id="btnCopySummary" class="px-3 py-2 bg-blue-700 hover:bg-blue-600 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+                        <span>📋</span> Salin Ringkasan
+                    </button>
+                    <button type="button" id="btnOpenPrintModal" class="px-3.5 py-2 bg-white hover:bg-slate-100 text-slate-900 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 cursor-pointer shadow">
+                        <span>🖨️</span> Cetak / PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Kandungan Utama -->
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-1">
+
+        <!-- Borang Maklumat Projek & Sudut Hentaman -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 print-break-avoid">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div>
+                    <h2 class="text-base font-extrabold text-slate-900">1. Maklumat Projek &amp; Parameter Ujian Tapak</h2>
+                    <p class="text-xs text-slate-500">Isi butiran elemen struktur, gred sasaran JKR, umur konkrit, dan sudut hentaman Schmidt Hammer.</p>
+                </div>
+                <span class="text-[11px] font-semibold text-slate-500 bg-slate-100 px-3 py-1 rounded-full">
+                    Pintasan: Ctrl + S untuk Simpan .rbas.ady
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div>
+                    <label for="projectName" class="block text-xs font-bold text-slate-700 mb-1">Nama Projek</label>
+                    <input type="text" id="projectName" value="Naik Taraf Jambatan Sungai Kedah"
+                        class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-amber-400 outline-none">
+                </div>
+                <div>
+                    <label for="refGrid" class="block text-xs font-bold text-slate-700 mb-1">No. Rujukan / Grid</label>
+                    <input type="text" id="refGrid" value="JKR/KDH/NDT-15/C4"
+                        class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-amber-400 outline-none">
+                </div>
+                <div>
+                    <label for="testDate" class="block text-xs font-bold text-slate-700 mb-1">Tarikh Ujian</label>
+                    <input type="date" id="testDate"
+                        class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-amber-400 outline-none">
+                </div>
+                <div>
+                    <label for="locationElement" class="block text-xs font-bold text-slate-700 mb-1">Lokasi / Elemen Struktur</label>
+                    <input type="text" id="locationElement" value="Tiang Pier P2 (Aras 1)"
+                        class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-amber-400 outline-none">
+                </div>
+                <div>
+                    <label for="targetGrade" class="block text-xs font-bold text-slate-700 mb-1">Gred Konkrit Sasaran (JKR)</label>
+                    <select id="targetGrade" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-amber-400 outline-none">
+                        <option value="20">G20 (20 N/mm²)</option>
+                        <option value="25">G25 (25 N/mm²)</option>
+                        <option value="30" selected>G30 (30 N/mm²)</option>
+                        <option value="35">G35 (35 N/mm²)</option>
+                        <option value="40">G40 (40 N/mm²)</option>
+                        <option value="45">G45 (45 N/mm²)</option>
+                        <option value="50">G50 (50 N/mm²)</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="concreteAge" class="block text-xs font-bold text-slate-700 mb-1">Umur Konkrit (Hari)</label>
+                    <input type="number" id="concreteAge" min="7" max="3650" value="28"
+                        class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-mono-num focus:ring-2 focus:ring-amber-400 outline-none">
+                </div>
+                <div>
+                    <label for="hammerModel" class="block text-xs font-bold text-slate-700 mb-1">Model Alat</label>
+                    <input type="text" id="hammerModel" value="Schmidt Hammer Type N (Digi)"
+                        class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-amber-400 outline-none">
+                </div>
+                <div>
+                    <label for="impactAngle" class="block text-xs font-bold text-slate-700 mb-1">Sudut Hentaman</label>
+                    <select id="impactAngle" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-amber-400 outline-none">
+                        <option value="0" selected>0° (Mendatar / Horizontal)</option>
+                        <option value="45">+45° (Condong ke Atas)</option>
+                        <option value="-45">-45° (Condong ke Bawah)</option>
+                        <option value="90">+90° (Menegak ke Atas)</option>
+                        <option value="-90">-90° (Menegak ke Bawah)</option>
+                    </select>
+                </div>
+                <div class="sm:col-span-2 lg:col-span-4">
+                    <label for="surfaceCondition" class="block text-xs font-bold text-slate-700 mb-1">Keadaan Permukaan</label>
+                    <input type="text" id="surfaceCondition" value="Kering, telah dikisar dengan batu carborundum, bebas honeycomb dan lapisan cat"
+                        class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-amber-400 outline-none">
+                </div>
+            </div>
+        </section>
+
+        <!-- Kad KPI & Rumus Masa Nyata -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4 print-break-avoid">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Min Bacaan (R̄)</div>
+                <div id="statMeanVal" class="font-mono-num text-2xl font-extrabold text-slate-900 mt-1">0.00</div>
+                <div id="sampleBadge" class="text-xs text-slate-500 mt-1">n = 0 / 15 titik aktif</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Sisihan Piawai (s)</div>
+                <div id="statStdDevVal" class="font-mono-num text-2xl font-extrabold text-slate-900 mt-1">0.00</div>
+                <div class="text-xs text-slate-500 mt-1">Sampel (n - 1)</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Pekali Variasi (CV)</div>
+                <div id="statCvVal" class="font-mono-num text-2xl font-extrabold text-slate-900 mt-1">0.00%</div>
+                <div class="text-xs text-slate-500 mt-1">Keseragaman permukaan</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Terlaras Sudut (R_adj)</div>
+                <div id="statAdjVal" class="font-mono-num text-2xl font-extrabold text-amber-600 mt-1">0.00</div>
+                <div id="angleOffsetText" class="text-xs text-slate-500 mt-1">Pelarasan: 0.0</div>
+            </div>
+            <div class="bg-slate-900 text-white rounded-2xl border-b-4 border-amber-400 shadow-sm p-4 sm:col-span-2 xl:col-span-1">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Anggaran Kekuatan</div>
+                <div class="flex items-baseline gap-1.5 mt-1">
+                    <span id="estStrengthMain" class="font-mono-num text-2xl font-extrabold">0.0</span>
+                    <span class="text-xs text-slate-300">N/mm²</span>
+                </div>
+                <div id="estStrengthRange" class="text-xs text-slate-300 mt-1">Julat ±15%: -</div>
+            </div>
+        </section>
+
+        <!-- Sepanduk Status Pematuhan JKR -->
+        <section id="statusBanner" class="rounded-2xl border p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-emerald-50 border-emerald-300 text-emerald-950 print-break-avoid">
+            <div>
+                <div id="statusBannerTitle" class="text-sm font-extrabold">Menunggu data bacaan...</div>
+                <div id="statusBannerDesc" class="text-xs opacity-90 mt-0.5">Anggaran awalan berasaskan lengkung korelasi indikatif dan pelarasan umur konkrit.</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <label class="inline-flex items-center gap-2 text-xs font-bold cursor-pointer select-none bg-white/80 px-3 py-2 rounded-xl border border-slate-300 text-slate-800 no-print">
+                    <input type="checkbox" id="excludeOutliersToggle" checked class="rounded accent-amber-500 w-4 h-4">
+                    Kecualikan Outlier (&gt; ±6)
+                </label>
+            </div>
+        </section>
+
+        <!-- Grid Jadual 15 Titik & Graf Taburan SVG -->
+        <section class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+            <!-- Jadual 15 Titik Bacaan -->
+            <div class="xl:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-base font-extrabold text-slate-900">2. Jadual 15 Titik Bacaan Rebound Hammer</h2>
+                        <p class="text-xs text-slate-500">Bacaan yang menyimpang melebihi ±6 unit daripada purata ditandakan sebagai <em>outlier</em>.</p>
+                    </div>
+                    <button type="button" id="btnResetSample" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold transition cursor-pointer no-print">
+                        Muat Semula Contoh
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-900 text-white text-[11px] uppercase tracking-wider">
+                                <th class="py-3 px-3 text-center">Titik</th>
+                                <th class="py-3 px-3">Bacaan (Rᵢ)</th>
+                                <th class="py-3 px-3 text-right">Sisihan (Rᵢ - R̄)</th>
+                                <th class="py-3 px-3 text-center">Status</th>
+                                <th class="py-3 px-3">Catatan Tapak</th>
+                                <th class="py-3 px-3 text-center no-print">Kira</th>
+                            </tr>
+                        </thead>
+                        <tbody id="readingsTableBody" class="divide-y divide-slate-200 text-sm">
+                            <!-- Dipasang sekali sahaja oleh JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Panel Graf SVG & Rumus Rujukan -->
+            <div class="space-y-6 print-break-avoid">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                    <h2 class="text-base font-extrabold text-slate-900">3. Graf Taburan 15 Titik</h2>
+                    <p class="text-xs text-slate-500 mb-3">Garisan putus-putus menandakan min bacaan aktif (R̄).</p>
+                    <svg id="distributionChart" viewBox="0 0 420 220" class="w-full h-auto bg-slate-50 rounded-xl border border-slate-200"></svg>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-2.5 text-xs text-slate-700">
+                    <h3 class="text-sm font-extrabold text-slate-900">4. Rumus &amp; Semakan Sebelum Edaran</h3>
+                    <p class="font-mono-num bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                        R̄ = (Σ Rᵢ) / n &nbsp;|&nbsp; s = √[ Σ(Rᵢ - R̄)² / (n - 1) ]
+                    </p>
+                    <p class="font-mono-num bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                        CV = (s / R̄) × 100% &nbsp;|&nbsp; R_adj = R̄ + Δθ
+                    </p>
+                    <ul class="list-disc pl-4 space-y-1 text-slate-600">
+                        <li>Sahkan penentukur <em>anvil</em> sebelum dan selepas ujian tapak.</li>
+                        <li>Anggaran kekuatan bersifat indikatif; rujuk <em>core test</em> untuk keputusan muktamad.</li>
+                        <li>Simpan rekod induk sebagai <strong>.rbas.ady</strong> untuk arkib Bahagian Reka Bentuk Awam dan Struktur.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Pengaki Hak Cipta Rasmi -->
+    <footer class="bg-slate-900 text-slate-300 border-t-4 border-amber-400 mt-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
+            <div class="font-bold text-amber-300 tracking-wide">
+                © HAK TERPELIHARA BAHAGIAN REKA BENTUK AWAM DAN STRUKTUR
+            </div>
+            <div class="text-slate-400">
+                JKR Negeri Kedah Darul Aman · Format Fail: <span class="font-mono-num text-slate-200">.rbas.ady</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal New -->
+    <div id="newConfirmModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="bg-slate-900 text-white px-5 py-4 font-extrabold text-sm">Rekod Baharu (.rbas.ady)</div>
+            <div class="p-5 text-sm text-slate-600 space-y-2">
+                <p>Pilih cara menetapkan semula borang dan jadual 15 titik bacaan:</p>
+            </div>
+            <div class="bg-slate-50 px-5 py-3.5 flex flex-wrap justify-end gap-2 border-t border-slate-200">
+                <button type="button" data-close-modal="newConfirmModal" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-200 hover:bg-slate-300 text-slate-800 cursor-pointer">Batal</button>
+                <button type="button" id="btnConfirmNewSample" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-400 hover:bg-amber-300 text-slate-950 cursor-pointer">Muat Data Contoh</button>
+                <button type="button" id="btnConfirmNewBlank" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white cursor-pointer">Kosongkan Semua</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Save As -->
+    <div id="saveAsModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="bg-slate-900 text-white px-5 py-4 font-extrabold text-sm">Simpan Sebagai (.rbas.ady)</div>
+            <div class="p-5 space-y-3">
+                <label for="saveAsFilenameInput" class="block text-xs font-bold uppercase tracking-wider text-slate-600">Nama Fail Rekod</label>
+                <input type="text" id="saveAsFilenameInput" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-mono-num font-semibold outline-none focus:ring-2 focus:ring-amber-400">
+                <p class="text-xs text-slate-500">Sambungan <span class="font-mono-num font-bold">.rbas.ady</span> akan ditambah secara automatik.</p>
+            </div>
+            <div class="bg-slate-100 px-5 py-3 flex justify-end gap-2 border-t border-slate-200">
+                <button type="button" data-close-modal="saveAsModal" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-200 hover:bg-slate-300 text-slate-800 cursor-pointer">Batal</button>
+                <button type="button" id="btnConfirmSaveAs" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 cursor-pointer">Simpan .rbas.ady</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Cetak / PDF & Eksport -->
+    <div id="printModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="bg-slate-900 text-white px-5 py-4 font-extrabold text-sm">Cetak / Eksport Laporan A4</div>
+            <div class="p-5 space-y-3">
+                <button type="button" id="btnDirectPrint" class="w-full p-3.5 bg-amber-50 hover:bg-amber-100 border border-amber-300 rounded-xl text-left transition flex items-center gap-3 cursor-pointer">
+                    <span class="bg-amber-400 text-slate-950 px-2.5 py-1.5 rounded-lg font-extrabold text-xs shrink-0">PRINT</span>
+                    <div>
+                        <div class="text-sm font-bold text-slate-900">Cetak Terus / Simpan PDF (A4)</div>
+                        <div class="text-xs text-slate-600">Membuka dialog cetakan pelayar dengan susun atur A4.</div>
+                    </div>
+                </button>
+                <button type="button" id="btnDownloadStandaloneA4" class="w-full p-3.5 bg-slate-50 hover:bg-slate-100 border border-slate-300 rounded-xl text-left transition flex items-center gap-3 cursor-pointer">
+                    <span class="bg-slate-800 text-white px-2.5 py-1.5 rounded-lg font-extrabold text-xs shrink-0">HTML A4</span>
+                    <div>
+                        <div class="text-sm font-bold text-slate-900">Muat Turun Laporan A4 (.html) Sedia-PDF</div>
+                        <div class="text-xs text-slate-600">Sesuai jika pelayar/iframe menyekat dialog cetakan automatik.</div>
+                    </div>
+                </button>
+                <button type="button" id="btnExportReportRbasAdy" class="w-full p-3.5 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 rounded-xl text-left transition flex items-center gap-3 cursor-pointer">
+                    <span class="bg-emerald-700 text-white px-2.5 py-1.5 rounded-lg font-extrabold text-xs shrink-0">.ADY</span>
+                    <div>
+                        <div class="text-sm font-bold text-slate-900">Eksport Laporan Berstruktur (.rbas.ady)</div>
+                        <div class="text-xs text-slate-600">Menyimpan ringkasan laporan, metrik, jadual 15 titik &amp; metadata.</div>
+                    </div>
+                </button>
+            </div>
+            <div class="bg-slate-100 px-5 py-3 flex justify-end border-t border-slate-200">
+                <button type="button" data-close-modal="printModal" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-200 hover:bg-slate-300 text-slate-800 cursor-pointer">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            "use strict";
+
+            const STORAGE_KEY = "JKR_KEDAH_REBOUND_15TITIK_RBAS_ADY_V1";
+            const RBAS_FORMAT_ID = "RBAS.ADY";
+            const RBAS_FORMAT_VERSION = "1.0";
+
+            const DEFAULT_SAMPLE_READINGS = [
+                { point: 1, r: 38, note: "Permukaan rata", isOutlier: false },
+                { point: 2, r: 40, note: "", isOutlier: false },
+                { point: 3, r: 39, note: "", isOutlier: false },
+                { point: 4, r: 41, note: "", isOutlier: false },
+                { point: 5, r: 37, note: "", isOutlier: false },
+                { point: 6, r: 42, note: "", isOutlier: false },
+                { point: 7, r: 39, note: "", isOutlier: false },
+                { point: 8, r: 28, note: "Rongga kecil / agregat longgar", isOutlier: true },
+                { point: 9, r: 40, note: "", isOutlier: false },
+                { point: 10, r: 38, note: "", isOutlier: false },
+                { point: 11, r: 41, note: "", isOutlier: false },
+                { point: 12, r: 39, note: "", isOutlier: false },
+                { point: 13, r: 40, note: "", isOutlier: false },
+                { point: 14, r: 38, note: "", isOutlier: false },
+                { point: 15, r: 42, note: "", isOutlier: false }
+            ];
+
+            const ANGLE_OFFSETS = {
+                "0": 0.0,
+                "45": -2.2,
+                "-45": 2.1,
+                "90": -5.4,
+                "-90": 4.9
+            };
+
+            const state = {
+                readings: DEFAULT_SAMPLE_READINGS.map(x => Object.assign({}, x))
+            };
+
+            let currentFileName = "JKR_Kedah_Rebound_15Titik.rbas.ady";
+
+            function showToast(message, icon) {
+                const container = document.getElementById("toastContainer");
+                const el = document.createElement("div");
+                el.className = "bg-slate-900 text-white border border-amber-400/60 shadow-xl rounded-xl px-4 py-3 text-xs font-semibold flex items-center gap-2.5 pointer-events-auto";
+                el.innerHTML = `<span class="text-base">${icon || "ℹ️"}</span><span>${message}</span>`;
+                container.appendChild(el);
+                setTimeout(() => {
+                    el.style.opacity = "0";
+                    el.style.transition = "opacity 250ms ease";
+                    setTimeout(() => el.remove(), 260);
+                }, 3200);
+            }
+
+            function openModal(id) {
+                const m = document.getElementById(id);
+                if (!m) return;
+                m.classList.remove("hidden");
+                m.classList.add("flex");
+            }
+
+            function closeModal(id) {
+                const m = document.getElementById(id);
+                if (!m) return;
+                m.classList.add("hidden");
+                m.classList.remove("flex");
+            }
+
+            function setSaveStatus(text, isSaved) {
+                document.getElementById("activeFileNameDisplay").textContent = currentFileName;
+                const badge = document.getElementById("saveStatusBadge");
+                badge.textContent = text;
+                badge.className = isSaved
+                    ? "inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40"
+                    : "inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40";
+            }
+
+            function normalizeRbasFilename(rawName, suffix) {
+                const fallback = "JKR_Kedah_Rebound_15Titik";
+                const cleaned = (rawName || fallback)
+                    .trim()
+                    .replace(/[^a-zA-Z0-9._-]+/g, "_")
+                    .replace(/\.(rbas\.ady|ady|json|html)$/i, "") || fallback;
+                return cleaned + (suffix || "") + ".rbas.ady";
+            }
+
+            function buildTableOnce() {
+                const tbody = document.getElementById("readingsTableBody");
+                tbody.innerHTML = "";
+                for (let i = 0; i < 15; i++) {
+                    const tr = document.createElement("tr");
+                    tr.id = `row-p-${i + 1}`;
+                    tr.className = "hover:bg-slate-50 transition";
+                    tr.innerHTML = `
+                        <td class="py-2.5 px-3 text-center font-mono-num font-bold text-slate-700">${String(i + 1).padStart(2, "0")}</td>
+                        <td class="py-2.5 px-3">
+                            <input type="number" min="10" max="100" step="1" data-idx="${i}" data-field="r"
+                                class="w-20 px-2.5 py-1.5 bg-slate-50 border border-slate-300 rounded-lg font-mono-num font-bold text-slate-900 focus:ring-2 focus:ring-amber-400 outline-none">
+                        </td>
+                        <td id="dev-p-${i}" class="py-2.5 px-3 text-right font-mono-num text-xs text-slate-600">-</td>
+                        <td id="status-p-${i}" class="py-2.5 px-3 text-center text-xs font-bold">-</td>
+                        <td class="py-2.5 px-3">
+                            <input type="text" data-idx="${i}" data-field="note" placeholder="Catatan..."
+                                class="w-full min-w-[140px] px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-amber-400 outline-none">
+                        </td>
+                        <td class="py-2.5 px-3 text-center no-print">
+                            <input type="checkbox" data-idx="${i}" data-field="include" checked
+                                class="w-4 h-4 accent-slate-900 cursor-pointer" title="Sertakan dalam pengiraan">
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                }
+            }
+
+            function syncInputsFromState() {
+                document.querySelectorAll("#readingsTableBody input[data-field='r']").forEach(inp => {
+                    const idx = Number(inp.dataset.idx);
+                    const val = state.readings[idx].r;
+                    inp.value = (val !== null && val !== undefined) ? String(val) : "";
+                });
+                document.querySelectorAll("#readingsTableBody input[data-field='note']").forEach(inp => {
+                    const idx = Number(inp.dataset.idx);
+                    inp.value = state.readings[idx].note || "";
+                });
+                document.querySelectorAll("#readingsTableBody input[data-field='include']").forEach(chk => {
+                    const idx = Number(chk.dataset.idx);
+                    chk.checked = !state.readings[idx].isOutlier;
+                });
+            }
+
+            function computeAgeFactor(ageDays) {
+                const age = Math.max(7, Number(ageDays) || 28);
+                if (age >= 28) return 1.0;
+                return Math.min(1.0, 0.85 + (age / 28) * 0.15);
+            }
+
+            function recalculateAndRender() {
+                const excludeOutliers = document.getElementById("excludeOutliersToggle").checked;
+                const angleKey = document.getElementById("impactAngle").value || "0";
+                const angleOffset = ANGLE_OFFSETS[angleKey] || 0;
+                const targetGrade = Number(document.getElementById("targetGrade").value) || 30;
+                const ageFactor = computeAgeFactor(document.getElementById("concreteAge").value);
+
+                const validVals = state.readings.map(x => x.r).filter(v => typeof v === "number" && !isNaN(v));
+                const prelimMean = validVals.length ? validVals.reduce((a, b) => a + b, 0) / validVals.length : 0;
+
+                const activeVals = [];
+                state.readings.forEach((item, idx) => {
+                    const hasR = typeof item.r === "number" && !isNaN(item.r);
+                    const dev = hasR ? item.r - prelimMean : null;
+                    const autoOutlier = hasR && Math.abs(dev) > 6;
+
+                    const devEl = document.getElementById(`dev-p-${idx}`);
+                    const statusEl = document.getElementById(`status-p-${idx}`);
+                    const rowEl = document.getElementById(`row-p-${idx + 1}`);
+
+                    if (!hasR) {
+                        devEl.textContent = "-";
+                        statusEl.innerHTML = `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">Kosong</span>`;
+                        rowEl.classList.remove("bg-rose-50/70");
+                        return;
+                    }
+
+                    const sign = dev >= 0 ? "+" : "";
+                    devEl.textContent = `${sign}${dev.toFixed(1)}`;
+
+                    const isExcluded = excludeOutliers && item.isOutlier;
+                    if (!isExcluded) {
+                        activeVals.push(item.r);
+                    }
+
+                    if (item.isOutlier || autoOutlier) {
+                        statusEl.innerHTML = `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200">Outlier</span>`;
+                        rowEl.classList.add("bg-rose-50/70");
+                    } else {
+                        statusEl.innerHTML = `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">Sah</span>`;
+                        rowEl.classList.remove("bg-rose-50/70");
+                    }
+                });
+
+                const n = activeVals.length;
+                const mean = n ? activeVals.reduce((a, b) => a + b, 0) / n : 0;
+                const variance = n > 1
+                    ? activeVals.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / (n - 1)
+                    : 0;
+                const stdDev = Math.sqrt(variance);
+                const cv = mean > 0 ? (stdDev / mean) * 100 : 0;
+                const adjMean = n ? Math.max(10, mean + angleOffset) : 0;
+
+                // Rumus korelasi indikatif awalan untuk tapak (N/mm²)
+                const rawStrength = n ? (0.92 * adjMean - 7.8) * ageFactor : 0;
+                const estStrength = Math.max(0, rawStrength);
+                const lowRange = (estStrength * 0.85).toFixed(1);
+                const highRange = (estStrength * 1.15).toFixed(1);
+
+                document.getElementById("statMeanVal").textContent = mean.toFixed(2);
+                document.getElementById("sampleBadge").textContent = `n = ${n} / 15 titik aktif`;
+                document.getElementById("statStdDevVal").textContent = stdDev.toFixed(2);
+                document.getElementById("statCvVal").textContent = `${cv.toFixed(2)}%`;
+                document.getElementById("statAdjVal").textContent = adjMean.toFixed(2);
+                document.getElementById("angleOffsetText").textContent = `Pelarasan: ${angleOffset >= 0 ? "+" : ""}${angleOffset.toFixed(1)}`;
+                document.getElementById("estStrengthMain").textContent = estStrength.toFixed(1);
+                document.getElementById("estStrengthRange").textContent = n ? `Julat ±15%: ${lowRange} – ${highRange} N/mm²` : "Julat ±15%: -";
+
+                const banner = document.getElementById("statusBanner");
+                const titleEl = document.getElementById("statusBannerTitle");
+                const descEl = document.getElementById("statusBannerDesc");
+
+                if (!n) {
+                    banner.className = "rounded-2xl border p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-slate-100 border-slate-300 text-slate-800 print-break-avoid";
+                    titleEl.textContent = "Tiada bacaan aktif";
+                    descEl.textContent = "Masukkan nilai lantunan pada jadual 15 titik untuk menjana anggaran awalan.";
+                } else if (estStrength >= targetGrade) {
+                    banner.className = "rounded-2xl border p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-emerald-50 border-emerald-300 text-emerald-950 print-break-avoid";
+                    titleEl.textContent = `LULUS AWALAN — Anggaran ${estStrength.toFixed(1)} N/mm² memenuhi sasaran G${targetGrade}`;
+                    descEl.textContent = `Pekali variasi CV ${cv.toFixed(2)}%. Teruskan verifikasi dokumentasi & kalibrasi alat.`;
+                } else if (estStrength >= targetGrade * 0.85) {
+                    banner.className = "rounded-2xl border p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-amber-50 border-amber-300 text-amber-950 print-break-avoid";
+                    titleEl.textContent = `SEMAK LANJUT — Anggaran ${estStrength.toFixed(1)} N/mm² sedikit di bawah G${targetGrade}`;
+                    descEl.textContent = "Disyorkan ulang bacaan di zon bersebelahan atau pertimbangkan ujian teras (core test).";
+                } else {
+                    banner.className = "rounded-2xl border p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-rose-50 border-rose-300 text-rose-950 print-break-avoid";
+                    titleEl.textContent = `TIDAK MEMUASKAN — Anggaran ${estStrength.toFixed(1)} N/mm² di bawah sasaran G${targetGrade}`;
+                    descEl.textContent = "Rujuk Jurutera Struktur JKR Kedah untuk siasatan lanjut dan ujian teras konkrit.";
+                }
+
+                renderChart(mean);
+            }
+
+            function renderChart(meanVal) {
+                const svg = document.getElementById("distributionChart");
+                const width = 420;
+                const height = 220;
+                const padLeft = 36;
+                const padBottom = 28;
+                const padTop = 18;
+                const chartW = width - padLeft - 14;
+                const chartH = height - padTop - padBottom;
+                const maxScale = 60;
+
+                const bars = state.readings.map((item, idx) => {
+                    const val = item.r || 0;
+                    const barW = (chartW / 15) - 5;
+                    const x = padLeft + idx * (chartW / 15) + 2.5;
+                    const h = Math.min(chartH, (val / maxScale) * chartH);
+                    const y = padTop + (chartH - h);
+                    const fill = item.r === null ? "#cbd5e1" : (item.isOutlier ? "#e11d48" : "#0f172a");
+                    return `
+                        <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${fill}"/>
+                        <text x="${(x + barW / 2).toFixed(1)}" y="${height - 10}" text-anchor="middle" font-size="9" fill="#475569">${idx + 1}</text>
+                    `;
+                }).join("");
+
+                const meanY = padTop + chartH - Math.min(chartH, (meanVal / maxScale) * chartH);
+                const meanLine = meanVal > 0
+                    ? `<line x1="${padLeft}" y1="${meanY.toFixed(1)}" x2="${width - 14}" y2="${meanY.toFixed(1)}" stroke="#d97706" stroke-width="2" stroke-dasharray="5 4"/>`
+                    : "";
+
+                svg.innerHTML = `
+                    <line x1="${padLeft}" y1="${padTop}" x2="${padLeft}" y2="${padTop + chartH}" stroke="#94a3b8" stroke-width="1"/>
+                    <line x1="${padLeft}" y1="${padTop + chartH}" x2="${width - 14}" y2="${padTop + chartH}" stroke="#94a3b8" stroke-width="1"/>
+                    <text x="8" y="${padTop + 6}" font-size="9" fill="#64748b">60</text>
+                    <text x="8" y="${padTop + chartH / 2}" font-size="9" fill="#64748b">30</text>
+                    <text x="14" y="${padTop + chartH}" font-size="9" fill="#64748b">0</text>
+                    ${bars}
+                    ${meanLine}
+                `;
+            }
+
+            function buildSummaryReportText() {
+                const lines = [
+                    "JABATAN KERJA RAYA NEGERI KEDAH DARUL AMAN",
+                    "BAHAGIAN REKA BENTUK AWAM DAN STRUKTUR",
+                    "RINGKASAN UJIAN REBOUND HAMMER (15 TITIK BACAAN)",
+                    "================================================================",
+                    `Projek          : ${document.getElementById("projectName").value}`,
+                    `No. Rujukan     : ${document.getElementById("refGrid").value}`,
+                    `Tarikh          : ${document.getElementById("testDate").value}`,
+                    `Elemen          : ${document.getElementById("locationElement").value}`,
+                    `Gred Sasaran    : G${document.getElementById("targetGrade").value} | Umur: ${document.getElementById("concreteAge").value} hari`,
+                    `Sudut Hentaman  : ${document.getElementById("impactAngle").value}°`,
+                    "",
+                    ...state.readings.map(p => `Titik ${String(p.point).padStart(2, "0")}: R=${p.r ?? "-"} ${p.isOutlier ? "[OUTLIER]" : "[SAH]"} ${p.note ? "- " + p.note : ""}`),
+                    "",
+                    `Min (R̄)         : ${document.getElementById("statMeanVal").textContent}`,
+                    `Terlaras (R_adj): ${document.getElementById("statAdjVal").textContent}`,
+                    `Sisihan Piawai  : ${document.getElementById("statStdDevVal").textContent}`,
+                    `CV              : ${document.getElementById("statCvVal").textContent}`,
+                    `Anggaran        : ${document.getElementById("estStrengthMain").textContent} N/mm² (${document.getElementById("estStrengthRange").textContent})`,
+                    `Status          : ${document.getElementById("statusBannerTitle").textContent}`,
+                    "",
+                    "© HAK TERPELIHARA BAHAGIAN REKA BENTUK AWAM DAN STRUKTUR"
+                ];
+                return lines.join("\n");
+            }
+
+            function getPayloadObject(recordType) {
+                const projectData = {
+                    projectName: document.getElementById("projectName").value,
+                    refGrid: document.getElementById("refGrid").value,
+                    testDate: document.getElementById("testDate").value,
+                    locationElement: document.getElementById("locationElement").value,
+                    targetGrade: document.getElementById("targetGrade").value,
+                    concreteAge: document.getElementById("concreteAge").value,
+                    hammerModel: document.getElementById("hammerModel").value,
+                    impactAngle: document.getElementById("impactAngle").value,
+                    surfaceCondition: document.getElementById("surfaceCondition").value,
+                    excludeOutliers: document.getElementById("excludeOutliersToggle").checked
+                };
+
+                const payload = {
+                    header: {
+                        format: RBAS_FORMAT_ID,
+                        version: RBAS_FORMAT_VERSION,
+                        recordType: recordType || "project",
+                        department: "Bahagian Reka Bentuk Awam dan Struktur, JKR Negeri Kedah Darul Aman",
+                        savedAt: new Date().toISOString(),
+                        fileName: currentFileName
+                    },
+                    metadata: Object.assign({}, projectData),
+                    project: Object.assign({}, projectData),
+                    readings: state.readings.map(x => Object.assign({}, x)),
+                    excluded: {
+                        autoExcludeEnabled: projectData.excludeOutliers,
+                        outlierPoints: state.readings.filter(x => x.isOutlier).map(x => x.point)
+                    }
+                };
+
+                if (recordType === "report") {
+                    payload.report = {
+                        summaryText: buildSummaryReportText(),
+                        metrics: {
+                            mean: document.getElementById("statMeanVal").textContent,
+                            adjustedMean: document.getElementById("statAdjVal").textContent,
+                            stdDev: document.getElementById("statStdDevVal").textContent,
+                            cvPercent: document.getElementById("statCvVal").textContent,
+                            estimatedStrengthMpa: document.getElementById("estStrengthMain").textContent,
+                            statusTitle: document.getElementById("statusBannerTitle").textContent
+                        }
+                    };
+                }
+                return payload;
+            }
+
+            function serializeRbasAdy(payload) {
+                return "RBAS.ADY_V1\n" + JSON.stringify(payload, null, 2);
+            }
+
+            function triggerDownload(content, filename, mimeType) {
+                const blob = new Blob([content], { type: mimeType || "application/octet-stream" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+            }
+
+            function handleSave() {
+                currentFileName = normalizeRbasFilename(currentFileName);
+                const serialized = serializeRbasAdy(getPayloadObject("project"));
+                try {
+                    localStorage.setItem(STORAGE_KEY, serialized);
+                } catch (e) {
+                    // Abaikan jika localStorage disekat
+                }
+                triggerDownload(serialized, currentFileName, "application/octet-stream");
+                const t = new Date().toLocaleTimeString("ms-MY", { hour: "2-digit", minute: "2-digit" });
+                setSaveStatus(`✔ Disimpan (${t})`, true);
+                showToast(`Rekod disimpan sebagai "${currentFileName}".`, "💾");
+            }
+
+            function handleSaveAs() {
+                const raw = document.getElementById("saveAsFilenameInput").value;
+                currentFileName = normalizeRbasFilename(raw);
+                closeModal("saveAsModal");
+                handleSave();
+            }
+
+            function handleExportReportRbasAdy() {
+                closeModal("printModal");
+                const reportName = normalizeRbasFilename(currentFileName, "_Laporan");
+                const payload = getPayloadObject("report");
+                payload.header.fileName = reportName;
+                triggerDownload(serializeRbasAdy(payload), reportName, "application/octet-stream");
+                showToast(`Laporan "${reportName}" dimuat turun.`, "📦");
+            }
+
+            function parseAndLoadFile(rawText, fileName) {
+                try {
+                    const trimmed = (rawText || "").trim();
+                    const marker = "RBAS.ADY_V1\n";
+                    const jsonStr = trimmed.startsWith(marker) ? trimmed.slice(marker.length) : trimmed;
+                    const parsed = JSON.parse(jsonStr);
+                    const proj = parsed.project || parsed.metadata;
+                    if (!proj || !Array.isArray(parsed.readings)) {
+                        throw new Error("Struktur tidak lengkap");
+                    }
+
+                    document.getElementById("projectName").value = proj.projectName || "";
+                    document.getElementById("refGrid").value = proj.refGrid || "";
+                    document.getElementById("testDate").value = proj.testDate || new Date().toISOString().slice(0, 10);
+                    document.getElementById("locationElement").value = proj.locationElement || "";
+                    document.getElementById("targetGrade").value = proj.targetGrade || "30";
+                    document.getElementById("concreteAge").value = proj.concreteAge || "28";
+                    document.getElementById("hammerModel").value = proj.hammerModel || "Schmidt Hammer Type N (Digi)";
+                    document.getElementById("impactAngle").value = proj.impactAngle || "0";
+                    document.getElementById("surfaceCondition").value = proj.surfaceCondition || "";
+                    document.getElementById("excludeOutliersToggle").checked = proj.excludeOutliers !== undefined ? Boolean(proj.excludeOutliers) : true;
+
+                    for (let i = 0; i < 15; i++) {
+                        const row = parsed.readings[i] || {};
+                        const num = (row.r !== null && row.r !== undefined && row.r !== "") ? Number(row.r) : null;
+                        state.readings[i] = {
+                            point: i + 1,
+                            r: (num !== null && !isNaN(num)) ? num : null,
+                            note: row.note || "",
+                            isOutlier: Boolean(row.isOutlier)
+                        };
+                    }
+
+                    currentFileName = normalizeRbasFilename(fileName || (parsed.header && parsed.header.fileName));
+                    syncInputsFromState();
+                    recalculateAndRender();
+                    setSaveStatus("✔ Dimuatkan", true);
+                    showToast(`Fail "${currentFileName}" berjaya dibuka.`, "📂");
+                } catch (err) {
+                    showToast("Format fail .rbas.ady tidak sah.", "⚠️");
+                }
+            }
+
+            function resetRecord(useSample) {
+                for (let i = 0; i < 15; i++) {
+                    state.readings[i] = {
+                        point: i + 1,
+                        r: useSample ? DEFAULT_SAMPLE_READINGS[i].r : null,
+                        note: useSample ? DEFAULT_SAMPLE_READINGS[i].note : "",
+                        isOutlier: false
+                    };
+                }
+                currentFileName = "JKR_Kedah_Rebound_15Titik.rbas.ady";
+                syncInputsFromState();
+                recalculateAndRender();
+                setSaveStatus("● Rekod Baharu", false);
+                closeModal("newConfirmModal");
+                showToast(useSample ? "Data contoh 15 titik dimuatkan." : "Jadual dikosongkan.", "📄");
+            }
+
+            function copySummary() {
+                const text = buildSummaryReportText();
+                const ta = document.createElement("textarea");
+                ta.value = text;
+                ta.style.position = "fixed";
+                ta.style.opacity = "0";
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand("copy");
+                    showToast("Ringkasan laporan disalin ke papan keratan.", "📋");
+                } catch (e) {
+                    showToast("Gagal menyalin ringkasan.", "⚠️");
+                }
+                ta.remove();
+            }
+
+            function downloadStandaloneA4() {
+                closeModal("printModal");
+                const htmlDoc = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+                const name = normalizeRbasFilename(currentFileName, "_A4").replace(/\.rbas\.ady$/i, ".html");
+                triggerDownload(htmlDoc, name, "text/html;charset=utf-8");
+                showToast(`Laporan "${name}" dimuat turun. Buka & tekan Ctrl+P untuk PDF.`, "📄");
+            }
+
+            function initApp() {
+                document.getElementById("testDate").value = new Date().toISOString().slice(0, 10);
+                buildTableOnce();
+                syncInputsFromState();
+                recalculateAndRender();
+
+                // Cuba muat semula draf tempatan jika ada
+                try {
+                    const saved = localStorage.getItem(STORAGE_KEY);
+                    if (saved) {
+                        parseAndLoadFile(saved, currentFileName);
+                    }
+                } catch (e) {
+                    // Abaikan jika tidak dibenarkan
+                }
+
+                // Event jadual 15 titik
+                document.getElementById("readingsTableBody").addEventListener("input", function (e) {
+                    const inp = e.target;
+                    const idx = Number(inp.dataset.idx);
+                    if (isNaN(idx)) return;
+                    if (inp.dataset.field === "r") {
+                        const val = inp.value === "" ? null : Number(inp.value);
+                        state.readings[idx].r = (val !== null && !isNaN(val)) ? val : null;
+                        setSaveStatus("● Belum Disimpan", false);
+                        recalculateAndRender();
+                    } else if (inp.dataset.field === "note") {
+                        state.readings[idx].note = inp.value;
+                        setSaveStatus("● Belum Disimpan", false);
+                    }
+                });
+
+                document.getElementById("readingsTableBody").addEventListener("change", function (e) {
+                    const chk = e.target;
+                    if (chk.dataset.field === "include") {
+                        const idx = Number(chk.dataset.idx);
+                        state.readings[idx].isOutlier = !chk.checked;
+                        setSaveStatus("● Belum Disimpan", false);
+                        recalculateAndRender();
+                    }
+                });
+
+                // Perubahan parameter projek
+                ["targetGrade", "concreteAge", "impactAngle", "excludeOutliersToggle"].forEach(id => {
+                    document.getElementById(id).addEventListener("change", () => {
+                        setSaveStatus("● Belum Disimpan", false);
+                        recalculateAndRender();
+                    });
+                });
+
+                // Butang pengurusan fail
+                document.getElementById("btnFileNew").addEventListener("click", () => openModal("newConfirmModal"));
+                document.getElementById("btnConfirmNewSample").addEventListener("click", () => resetRecord(true));
+                document.getElementById("btnConfirmNewBlank").addEventListener("click", () => resetRecord(false));
+                document.getElementById("btnResetSample").addEventListener("click", () => resetRecord(true));
+
+                document.getElementById("btnFileOpen").addEventListener("click", () => {
+                    const fi = document.getElementById("hiddenFileInput");
+                    fi.value = "";
+                    fi.click();
+                });
+
+                document.getElementById("hiddenFileInput").addEventListener("change", function (e) {
+                    const file = e.target.files && e.target.files[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = ev => parseAndLoadFile(ev.target.result, file.name);
+                    reader.readAsText(file);
+                });
+
+                document.getElementById("btnFileSave").addEventListener("click", handleSave);
+                document.getElementById("btnFileSaveAs").addEventListener("click", () => {
+                    document.getElementById("saveAsFilenameInput").value = currentFileName.replace(/\.(rbas\.ady|ady|json)$/i, "");
+                    openModal("saveAsModal");
+                });
+                document.getElementById("btnConfirmSaveAs").addEventListener("click", handleSaveAs);
+
+                document.getElementById("btnExportRbasReportTop").addEventListener("click", handleExportReportRbasAdy);
+                document.getElementById("btnExportReportRbasAdy").addEventListener("click", handleExportReportRbasAdy);
+                document.getElementById("btnCopySummary").addEventListener("click", copySummary);
+                document.getElementById("btnOpenPrintModal").addEventListener("click", () => openModal("printModal"));
+                document.getElementById("btnDirectPrint").addEventListener("click", () => {
+                    closeModal("printModal");
+                    window.print();
+                });
+                document.getElementById("btnDownloadStandaloneA4").addEventListener("click", downloadStandaloneA4);
+
+                document.querySelectorAll("[data-close-modal]").forEach(btn => {
+                    btn.addEventListener("click", () => closeModal(btn.dataset.closeModal));
+                });
+
+                document.addEventListener("keydown", function (e) {
+                    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+                        e.preventDefault();
+                        handleSave();
+                    }
+                });
+            }
+
+            if (document.readyState === "loading") {
+                document.addEventListener("DOMContentLoaded", initApp);
+            } else {
+                initApp();
+            }
+        })();
+    </script>
+</body>
+</html>
